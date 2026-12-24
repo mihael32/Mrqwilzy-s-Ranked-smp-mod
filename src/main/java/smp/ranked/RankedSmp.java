@@ -33,6 +33,12 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -54,6 +60,20 @@ public class RankedSmp implements ModInitializer {
     private final Map<UUID, Integer> dashReady = new HashMap<>();
     private final Map<UUID, Integer> smashes = new HashMap<>();
     private boolean verdictRunning;
+    private final Map<UUID, Roll> rolls = new HashMap<>();
+
+    // Rank roll animation. Positions 1 to 20 are ranks, 21 is Unranked.
+    private static final class Roll {
+        int step = 0;
+        int wait = 0;
+        final int last;
+
+        Roll(int rank) {
+            int position = rank == 0 ? RANKS + 1 : rank;
+            // Two full laps, then stop on the player's rank.
+            last = 2 * (RANKS + 1) + position - 1;
+        }
+    }
     private Path dir;
 
     /** 0 means unranked. */
@@ -78,6 +98,7 @@ public class RankedSmp implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % 20 != 0) return;
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                if (rolls.containsKey(player.getUUID())) continue; // hearts would spoil the roll
                 int rank = rank(player);
                 double health = rank == 0 ? 20 : 41 - rank; // #1 = 20 hearts, #20 = 10.5
                 AttributeInstance max = player.getAttribute(Attributes.MAX_HEALTH);
@@ -109,6 +130,21 @@ public class RankedSmp implements ModInitializer {
                                 player.getScoreboardName() + " crafted the Hierarchy Hammer!"), false);
                     }
                 }
+            }
+        });
+
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            var windBurst = server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.WIND_BURST);
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                // The hammer can never go above Wind Burst I. Other enchantments are untouched.
+                var inventory = player.getInventory();
+                for (int i = 0; i < inventory.getContainerSize(); i++) {
+                    ItemStack stack = inventory.getItem(i);
+                    if (isHammer(stack) && stack.getEnchantments().getLevel(windBurst) > 1) {
+                        EnchantmentHelper.updateEnchantments(stack, enchantments -> enchantments.set(windBurst, 1));
+                    }
+                }
+                tickRoll(player);
             }
         });
 
@@ -211,8 +247,36 @@ public class RankedSmp implements ModInitializer {
         boolean maceGiven = ranks.containsKey("mace_given");
         ranks.clear();
         if (maceGiven) ranks.setProperty("mace_given", "true");
-        for (int i = 0; i < players.size(); i++) setRank(players.get(i), i < RANKS ? i + 1 : 0);
+        rolls.clear();
+        for (int i = 0; i < players.size(); i++) {
+            ServerPlayer player = players.get(i);
+            int rank = i < RANKS ? i + 1 : 0;
+            if (openBags.remove(player.getUUID()) != null) player.closeContainer();
+            // Saved right away, so leaving during the roll does not lose the rank.
+            if (rank != 0) ranks.setProperty(player.getStringUUID(), Integer.toString(rank));
+            player.connection.send(new ClientboundSetTitlesAnimationPacket(0, 30, 10));
+            rolls.put(player.getUUID(), new Roll(rank));
+        }
         save();
+    }
+
+    private void tickRoll(ServerPlayer player) {
+        Roll roll = rolls.get(player.getUUID());
+        if (roll == null || roll.wait-- > 0) return;
+        int position = roll.step % (RANKS + 1) + 1;
+        String name = position > RANKS ? "Unranked" : "#" + position;
+        int left = roll.last - roll.step;
+        player.connection.send(new ClientboundSetSubtitleTextPacket(
+                Component.literal(left == 0 ? "Your rank!" : "Rolling your rank...")));
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.literal(name)));
+        if (left == 0) {
+            rolls.remove(player.getUUID());
+            player.sendSystemMessage(Component.literal(position > RANKS ? "You are unranked." : "You are rank #" + position));
+            return;
+        }
+        roll.step++;
+        // Slow down over the last ten numbers.
+        roll.wait = left <= 10 ? (11 - left) / 2 + 1 : 1;
     }
 
     private ItemStack hammer() {
@@ -299,6 +363,7 @@ public class RankedSmp implements ModInitializer {
         openBags.clear();
         dashReady.clear();
         smashes.clear();
+        rolls.clear();
         try {
             Files.createDirectories(dir);
             Path file = dir.resolve("ranks.properties");
