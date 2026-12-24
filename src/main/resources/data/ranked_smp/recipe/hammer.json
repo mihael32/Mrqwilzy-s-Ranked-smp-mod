@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SNS",
+    "GHG",
+    "SNS"
+  ],
+  "key": {
+    "S": "minecraft:echo_shard",
+    "N": "minecraft:netherite_ingot",
+    "G": "minecraft:enchanted_golden_apple",
+    "H": "minecraft:heavy_core"
+  },
+  "result": {
+    "id": "minecraft:mace",
+    "components": {
+      "minecraft:custom_data": {
+        "rank_hammer_new": true
+      },
+      "minecraft:item_name": "Hierarchy Hammer",
+      "minecraft:item_model": "ranked_smp:hierarchy_hammer"
+    }
+  }
+}

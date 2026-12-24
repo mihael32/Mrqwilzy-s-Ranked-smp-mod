@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "ranked_smp",
+  "version": "1.0.0",
+  "name": "Ranked SMP",
+  "environment": "*",
+  "entrypoints": { "main": ["smp.ranked.RankedSmp"] },
+  "mixins": ["ranked_smp.mixins.json"],
+  "depends": { "fabricloader": ">=0.18.1", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}

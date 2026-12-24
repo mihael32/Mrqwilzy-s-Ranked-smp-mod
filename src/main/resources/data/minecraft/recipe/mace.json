@@ -1,0 +1,7 @@
+{
+  "fabric:load_conditions": [{ "condition": "fabric:not", "value": { "condition": "fabric:true" } }],
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["H", "R"],
+  "key": { "H": "minecraft:heavy_core", "R": "minecraft:breeze_rod" },
+  "result": { "id": "minecraft:mace" }
+}

@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "smp.ranked.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["XpMixin", "PotionMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
