@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["DDD", "DND", "DDD"],
+  "key": { "D": "minecraft:diamond", "N": "minecraft:nether_star" },
+  "result": {
+    "id": "minecraft:echo_shard",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": { "strength_reroll": true },
+      "minecraft:item_name": "Reroller"
+    }
+  }
+}

@@ -1,10 +1,15 @@
 {
   "schemaVersion": 1,
-  "id": "ranked_smp",
+  "id": "strength_smp",
   "version": "1.0.0",
-  "name": "Ranked SMP",
+  "name": "Strength SMP",
+  "description": "Kill players to gain strength, die to players to lose it.",
   "environment": "*",
-  "entrypoints": { "main": ["smp.ranked.RankedSmp"] },
-  "mixins": ["ranked_smp.mixins.json"],
-  "depends": { "fabricloader": ">=0.18.1", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+  "entrypoints": { "main": ["smp.strength.StrengthSmp"] },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
 }

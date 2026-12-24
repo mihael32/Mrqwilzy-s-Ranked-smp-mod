@@ -1,11 +1,19 @@
-# Ranked SMP (Fabric 1.21.11)
-Build with JDK 21 and Gradle 9.2+: `gradle build`. Put build/libs/ranked-smp-1.0.0.jar and Fabric API in `mods`.
-Untested: back up your world first and test the extra inventory with cheap items.
+# Strength SMP (Fabric 1.21.11)
+- Everyone starts at Strength 2. Lowest is 1, highest is 5.
+- Kill a player: +1. Die to a player: -1. Other deaths change nothing.
+- Killing someone at 1 gives nothing.
+- /strength shows your level.
 
-Admin: /rankedsmp start, /rankedsmp set <player> <0-20>, /rankedsmp mace
-Players: /rank, /extrainventory
+## Build
+Install JDK 21 and Gradle 9.2+, then run `gradle build` in this folder.
+The mod is build/libs/strength-smp-1.0.0.jar.
+Or upload this folder to a GitHub repository and download the jar from the Actions tab.
 
-Only one Hierarchy Hammer can be given out; /rankedsmp resetmace allows a replacement.
-Normal mace crafting is disabled. Dash cooldown: 20 seconds.
-Hammer recipe: echo shards in all 4 corners, netherite ingots top and bottom, enchanted golden apples left and right, heavy core in the middle.
-Every player needs this mod and Fabric API installed to see the hammer texture.
+## Install
+Put the jar and Fabric API in the server's `mods` folder.
+
+## Weapons and items
+- Each player gets a random weapon: sword, axe, trident, mace, bow or crossbow.
+- /ability uses your weapon's ability (strength 3+, 2 minute cooldown).
+- /withdraw turns one strength level into a Strength Shard. Right-click it to use it.
+- Reroller: craft with 8 diamonds around 1 nether star, then right-click it.

@@ -3,7 +3,7 @@ plugins {
 }
 
 version = '1.0.0'
-group = 'smp.ranked'
+group = 'smp.strength'
 
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.11'
