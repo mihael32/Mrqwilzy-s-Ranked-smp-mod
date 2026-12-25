@@ -1,13 +1,26 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": ["DDD", "DND", "DDD"],
-  "key": { "D": "minecraft:diamond", "N": "minecraft:nether_star" },
+  "pattern": [
+    "IDI",
+    "DED",
+    "IDI"
+  ],
+  "key": {
+    "I": "minecraft:iron_block",
+    "D": "minecraft:diamond_block",
+    "E": "minecraft:emerald_block"
+  },
   "result": {
-    "id": "minecraft:echo_shard",
+    "id": "minecraft:book",
     "count": 1,
     "components": {
-      "minecraft:custom_data": { "strength_reroll": true },
-      "minecraft:item_name": "Reroller"
+      "minecraft:custom_data": {
+        "strength_reroll": true
+      },
+      "minecraft:item_name": {
+        "text": "Reroll",
+        "color": "gold"
+      }
     }
   }
 }

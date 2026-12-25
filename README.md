@@ -16,4 +16,8 @@ Put the jar and Fabric API in the server's `mods` folder.
 - Each player gets a random weapon: sword, axe, trident, mace, bow or crossbow.
 - /ability uses your weapon's ability (strength 3+, 2 minute cooldown).
 - /withdraw turns one strength level into a Strength Shard. Right-click it to use it.
-- Reroller: craft with 8 diamonds around 1 nether star, then right-click it.
+- Reroll book (gold name): iron blocks in the corners, diamond blocks on the sides, emerald block in the middle. Right-click it for a new weapon.
+- /strength shows level, weapon and ability status. /strength withdraw <amount> makes shards.
+- Effect: levels 1-2 none, 3 = Strength I, 4 = Strength II, 5 = Strength III.
+- Strength Shard recipe: golden apples in the corners, netherite ingots on the sides, nether star in the middle.
+- Every player needs this mod installed to see the Strength Shard texture.

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ANA",
+    "NSN",
+    "ANA"
+  ],
+  "key": {
+    "A": "minecraft:golden_apple",
+    "N": "minecraft:netherite_ingot",
+    "S": "minecraft:nether_star"
+  },
+  "result": {
+    "id": "minecraft:nether_star",
+    "count": 1,
+    "components": {
+      "minecraft:custom_data": {
+        "strength_shard": true
+      },
+      "minecraft:item_name": "Strength Shard",
+      "minecraft:item_model": "strength_smp:strength_shard",
+      "minecraft:enchantment_glint_override": true
+    }
+  }
+}

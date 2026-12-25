@@ -18,6 +18,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -33,6 +34,8 @@ import net.minecraft.world.item.component.CustomData;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.ChatFormatting;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -106,17 +109,24 @@ public class StrengthSmp implements ModInitializer {
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> {
-            dispatcher.register(Commands.literal("strength").executes(context -> {
-                ServerPlayer player = context.getSource().getPlayerOrException();
-                tell(player, "Strength " + get(player) + "/" + MAX_LEVEL + ", weapon: " + weapon(player));
-                return 1;
-            }));
+            dispatcher.register(Commands.literal("strength")
+                .executes(context -> {
+                    showStrength(context.getSource().getPlayerOrException());
+                    return 1;
+                })
+                .then(Commands.literal("withdraw")
+                    .then(Commands.argument("amount", IntegerArgumentType.integer(1, MAX_LEVEL - MIN_LEVEL))
+                        .executes(context -> {
+                            withdraw(context.getSource().getPlayerOrException(),
+                                    IntegerArgumentType.getInteger(context, "amount"));
+                            return 1;
+                        }))));
             dispatcher.register(Commands.literal("ability").executes(context -> {
                 ultimate(context.getSource().getPlayerOrException());
                 return 1;
             }));
             dispatcher.register(Commands.literal("withdraw").executes(context -> {
-                withdraw(context.getSource().getPlayerOrException());
+                withdraw(context.getSource().getPlayerOrException(), 1);
                 return 1;
             }));
         });
@@ -124,6 +134,27 @@ public class StrengthSmp implements ModInitializer {
 
     private void tell(ServerPlayer player, String text) {
         player.sendSystemMessage(Component.literal(text));
+    }
+
+    private void showStrength(ServerPlayer player) {
+        int level = get(player);
+        String weapon = weapon(player);
+        int wait = readyAt.getOrDefault(player.getUUID(), 0) - now(player);
+        String ability = level < ULT_LEVEL ? "Locked (needs strength " + ULT_LEVEL + ")"
+                : wait > 0 ? "Ready in " + (wait + 19) / 20 + "s" : "Ready";
+
+        line(player, "------ Strength ------", ChatFormatting.GOLD);
+        line(player, "Strength: " + "\u25A0".repeat(level) + "\u25A1".repeat(MAX_LEVEL - level)
+                + " " + level + "/" + MAX_LEVEL, ChatFormatting.RED);
+        String[] effects = {"None", "Strength I", "Strength II", "Strength III"};
+        line(player, "Effect: " + effects[Math.max(0, level - 2)], ChatFormatting.LIGHT_PURPLE);
+        line(player, "Weapon: " + Character.toUpperCase(weapon.charAt(0)) + weapon.substring(1), ChatFormatting.AQUA);
+        line(player, "Ability: " + ability, ChatFormatting.GREEN);
+        line(player, "/strength withdraw <amount>", ChatFormatting.GRAY);
+    }
+
+    private void line(ServerPlayer player, String text, ChatFormatting color) {
+        player.sendSystemMessage(Component.literal(text).withStyle(color));
     }
 
     // A random weapon is assigned the first time it is needed.
@@ -206,7 +237,7 @@ public class StrengthSmp implements ModInitializer {
         readyAt.put(player.getUUID(), now(player) + ULT_COOLDOWN_TICKS);
         switch (weapon) {
             case "sword" -> effect(player, MobEffects.HASTE, 15, 2);
-            case "axe" -> effect(player, MobEffects.STRENGTH, 7, MAX_LEVEL);
+            case "axe" -> effect(player, MobEffects.STRENGTH, 7, 3);
             case "trident" -> stormUntil.put(player.getUUID(), now(player) + 200);
             case "mace" -> {
                 effect(player, MobEffects.JUMP_BOOST, 30, 3);
@@ -219,8 +250,8 @@ public class StrengthSmp implements ModInitializer {
         tell(player, "Ability activated: " + weapon);
     }
 
-    private void withdraw(ServerPlayer player) {
-        if (get(player) <= MIN_LEVEL) {
+    private void withdraw(ServerPlayer player, int amount) {
+        if (get(player) - amount < MIN_LEVEL) {
             tell(player, "You cannot go below strength " + MIN_LEVEL + ".");
             return;
         }
@@ -230,10 +261,12 @@ public class StrengthSmp implements ModInitializer {
         }
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("strength_shard", true);
-        ItemStack shard = new ItemStack(Items.NETHER_STAR);
+        ItemStack shard = new ItemStack(Items.NETHER_STAR, amount);
         shard.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         shard.set(DataComponents.ITEM_NAME, Component.literal("Strength Shard"));
-        set(player, get(player) - 1);
+        shard.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("strength_smp", "strength_shard"));
+        shard.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        set(player, get(player) - amount);
         player.getInventory().add(shard);
     }
 
@@ -260,8 +293,9 @@ public class StrengthSmp implements ModInitializer {
     }
 
     private void apply(ServerPlayer player) {
-        int level = get(player);
-        if (level == 0) return;
+        // Level 3 gives Strength I, 4 gives II, 5 gives III. Levels 1 and 2 give nothing.
+        int level = get(player) - 2;
+        if (level <= 0) return;
         MobEffectInstance current = player.getEffect(MobEffects.STRENGTH);
         if (current == null || current.getAmplifier() < level - 1) {
             player.addEffect(new MobEffectInstance(MobEffects.STRENGTH,
