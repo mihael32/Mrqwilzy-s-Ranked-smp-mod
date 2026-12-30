@@ -1,0 +1,7 @@
+{
+  "key.category.niceclient.main": "niceclient",
+  "key.niceclient.menu": "Open niceclient menu",
+  "key.niceclient.esp": "Toggle player ESP",
+  "key.niceclient.detect": "Toggle player detect",
+  "key.niceclient.light": "Toggle light debug"
+}
